@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.css" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet"> -->
+    <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
+
+
+<link href="images/favicon.png" rel="icon">
+
+    <title>Sedna Info Systems</title>
+
+
+    <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1040749717423710');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1040749717423710&ev=PageView&noscript=1"
+    />
+  </noscript>
+    <!-- End Meta Pixel Code -->
+
+
+</head>
+<body>
+   
+
+    <nav class="border-gray-200" >
+        <div class="flex flex-wrap items-center justify-between max-w-screen-xl mx-auto p-4">
+            <a href="index.html" class="flex items-center space-x-3 rtl:space-x-reverse">
+                <img src="images/Sedna-logo1.png" class="h-8" alt="Flowbite Logo" />
+                <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white"></span>
+            </a>
+            <div class="flex items-center md:order-2 space-x-1 md:space-x-2 rtl:space-x-reverse">
+                <a href="https://drive.google.com/file/d/1otGadJbYaOMF-rJvWcrQuqNEgc_rWbCr/view" class="text-white bg-blue-700 hover:bg-navy-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 md:px-5 md:py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">Brochure</a>
+                <button data-collapse-toggle="mega-menu-icons" type="button" class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600" aria-controls="mega-menu-icons" aria-expanded="false">
+                    <span class="sr-only">Open main menu</span>
+                    <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="mega-menu-icons" class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1">
+                <ul class="flex flex-col mt-4 font-medium md:flex-row md:mt-0 md:space-x-8 rtl:space-x-reverse">
+                    <li>
+                        <a href="index.html" class="block py-2 px-3 text-gray-900 border-b border-gray-100 hover:bg-gray-50 hover:text-navy-600 md:hover:bg-transparent md:border-0 md:hover:text-blue-600 md:p-0 dark:text-black-500 md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent dark:border-gray-700" aria-current="page">Home</a>
+                    </li>
+                    <li>
+                        <a href="aboutus.html" class="block py-2 px-3 text-gray-900 border-b border-gray-100 hover:bg-gray-50 hover:text-black-600 md:hover:bg-transparent md:border-0 md:hover:text-blue-600 md:p-0 dark:text-black-500 md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent dark:border-gray-700" aria-current="page">About Us</a>
+                    </li>
+                    <li>
+                        <button id="mega-menu-icons-dropdown-button" data-dropdown-toggle="mega-menu-icons-dropdown" class="flex items-center justify-between w-full py-2 px-3 font-medium text-gray-900 border-b border-gray-100 md:w-auto hover:bg-gray-50 hover:text-navy-600 md:hover:bg-transparent md:border-0 md:hover:text-navy-600 md:p-0 dark:text-black md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent dark:border-gray-700">
+                            Services
+                            <svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+                            </svg>
+                        </button>
+                        <div id="mega-menu-icons-dropdown" class="absolute z-10 grid hidden w-auto grid-cols-2 text-sm bg-white border border-gray-100 rounded-lg shadow-md dark:border-gray-700 md:grid-cols-3 dark:bg-gray-700" style="width: 100px; font-size: 1.2rem;">
+                            <div class="p-4 pb-0 text-gray-900 md:pb-4 dark:text-white">
+                                <ul class="space-y-4" aria-labelledby="mega-menu-icons-dropdown-button">
+                                    <li>
+                                        <a href="webdev.html" class="flex items-center text-gray-900 hover:text-navy-600 dark:text-white group">
+                                            <i class="fas fa-laptop-code w-5 h-5 me-3 text-gray-400 dark:text-white-500 group-hover:text-blue-600 dark:group-hover:text-blue-500"></i>
+                                            Website Development
+                                        </a>
+                                    </li>
+                                    <li>
+                                        
+                                        <a href="mobile.html" class="flex items-center text-gray-900 hover:text-navy-600 dark:text-white group">
+                                            <i class="fas fa-mobile-alt w-5 h-5 me-3 text-gray-400 dark:text-white-500 group-hover:text-blue-600 dark:group-hover:text-blue-500"></i>
+                                            Mobile Applications
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="https://sednainfosystems.com/digital_marketing/our%20packages.php" class="flex items-center text-gray-900 hover:text-navy-600 dark:text-white group">
+                                            <i class="fas fa-bullhorn w-5 h-5 me-3 text-gray-400 dark:text-white-500 group-hover:text-blue-600 dark:group-hover:text-blue-500"></i>
+                                            Digital Marketing
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="seo.html" class="flex items-center text-gray-900 hover:text-navy-600 dark:text-white group">
+                                            <i class="fas fa-search w-5 h-5 me-3 text-gray-400 dark:text-white-500 group-hover:text-blue-600 dark:group-hover:text-blue-500"></i>
+                                            Search Engine Optimization
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="bulkwhatsapp.html" class="flex items-center text-gray-900 hover:text-navy-600 dark:text-white group">
+                                            <i class="fab fa-whatsapp w-5 h-5 me-3 text-gray-400 dark:text-white-500 group-hover:text-blue-600 dark:group-hover:text-blue-500"></i>
+                                            Bulk WhatsApp
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </li>
+
+                    
+                    <a href="softwares.html" class="block py-2 px-3 text-gray-900 border-b border-gray-100 hover:bg-gray-50 hover:text-black-600 md:hover:bg-transparent md:border-0 md:hover:text-blue-600 md:p-0 dark:text-black-500 md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent dark:border-gray-700" aria-current="page">Our Softwares</a>
+
+                    
+                     <a href="careers.html" class="block py-2 px-3 text-gray-900 border-b border-gray-100 hover:bg-gray-50 hover:text-navy-600 md:hover:bg-transparent md:border-0 md:hover:text-blue-600 md:p-0 dark:text-black md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent dark:border-gray-700">Careers</a>
+
+                     <a href="portfolio.html" class="block py-2 px-3 text-gray-900 border-b border-gray-100 hover:bg-gray-50 hover:text-navy-600 md:hover:bg-transparent md:border-0 md:hover:text-blue-600 md:p-0 dark:text-black md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent dark:border-gray-700">Portfolio</a>
+
+                     <a href="contact.html" class="block py-2 px-3 text-gray-900 border-b border-gray-100 hover:bg-gray-50 hover:text-navy-600 md:hover:bg-transparent md:border-0 md:hover:text-blue-600 md:p-0 dark:text-black md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-blue-500 md:dark:hover:bg-transparent dark:border-gray-700">Contact Us</a>
+
+                    
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+
+
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="element"></span>
+            <h1>Transform Your Business with Our Software Solutions</h1>
+            <p>Innovative, Reliable, and User-Centric</p>
+            <a href="index.html" class="cta-button">Get Started</a>
+        </div>
+    </section>
+    
+
+    <br>
+<div class="new" >
+  <h2 style="text-align: center;font-weight: 700;font-size: 50px;padding-top: 50px;padding-bottom: 10px; ">Our Services</h2> 
+  <!-- <h3><span>our services</span></h3> -->
+     <div class="container" style="margin-top: 50px;">
+        
+        <div class="card">
+          <h3 class="title"><i class="fa-solid fa-laptop" style="color: #ffffff;"></i>  Website Development</h3>
+          <div class="bar">
+            <div class="emptybar"></div>
+            <div class="filledbar"></div>
+          </div>
+         <div class="text-card">
+            <p>We offer top-notch website design services at competitive rates, adhering to best practices. Our websites are responsive across devices, user-friendly, and come with reliable hosting services.</p>
+         </div>
+        </div>
+
+        <div class="card">
+          <h3 class="title"><i class="fa-solid fa-mobile-screen-button" style="color: #ffffff;"></i>  Mobile Application</h3>
+          <div class="bar">
+            <div class="emptybar"></div>
+            <div class="filledbar"></div>
+          </div>
+         <div class="text-card">
+            <p> We specialize in crafting mobile applications that leverage this trend, providing innovative solutions to connect with your audience effectively.
+
+            </p>
+         </div>
+        </div>
+
+        <div class="card">
+          <h3 class="title"><i class="fa-solid fa-square-poll-vertical" style="color: #ffffff;"></i>    Digital Marketing</h3>
+          <div class="bar">
+            <div class="emptybar"></div>
+            <div class="filledbar"></div>
+          </div>
+         <div class="text-card">
+            <p>Our digital marketing services are designed to enhance your online presence and foster meaningful connections with your target audience.
+
+            </p>
+         </div>
+        </div>
+
+        <div class="card">
+          <h3 class="title"><i class="fa-solid fa-magnifying-glass" style="color: #ffffff;"></i>  Search Engine Optimization</h3>
+          <div class="bar">
+            <div class="emptybar"></div>
+            <div class="filledbar"></div>
+          </div>
+         <div class="text-card">
+            <p> Our SEO services encompass both on-page and off-page optimization techniques to boost your online visibility, drive quality traffic, and increase sales for your business.</p>
+         </div>
+        </div>
+
+        <div class="card">
+          <h3 class="title"><i class="fa-brands fa-whatsapp" style="color: #ffffff;"></i>   Bulk WhatsApp</h3>
+          <div class="bar">
+            <div class="emptybar"></div>
+            <div class="filledbar"></div>
+          </div>
+         <div class="text-card">
+            <p> Utilize the power of Bulk WhatsApp services to establish deep connections with your target audience.</p>
+         </div>
+        </div>
+       
+      </div>
+     
+</div>
+
+<h2 style="text-align: center;font-weight: 700;font-size: 50px;padding-top: 50px;padding-bottom: 10px; ">Why Partner with Sedna?</h2>
+  <section class="hero-section">
+   <div class="grid">
+    <a class="card-style" href="#">
+      <div class="background" style="background-image: url(https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NHx8ZXhwZXJ0fGVufDB8MHwwfHx8MA%3D%3D)"></div>
+      <div class="content">
+        <p class="category"><i style='font-size:24px' class='fas'>&#xf061;</i></p>
+        <hr>
+        <h3 class="heading">Experience and Expertise</h3>
+        <p class="category">Our seasoned team ensures top-notch solutions tailored to your business needs.</p>
+
+      </div>
+    </a>
+    <a class="card-style" href="#">
+      <div class="background" style="background-image: url(https://images.unsplash.com/photo-1523726491678-bf852e717f6a?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D)"></div>
+      <div class="content">
+        <p class="category"><i style='font-size:24px' class='fas'>&#xf061;</i></p>
+        <hr>
+        <h3 class="heading">Innovative Solutions</h3>
+        <p class="category">At Sedna, we're not just about building websites; we craft digital experiences</p>
+
+      </div>
+    </a>
+    <a class="card-style" href="#">
+      <div class="background" style="background-image: url(https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=2669&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D)"></div>
+      <div class="content">
+        <p class="category"><i style='font-size:24px' class='fas'>&#xf061;</i></p>
+        <hr>
+        <h3 class="heading">Client-Centric Approach</h3>
+        <p class="category">We listen to your needs, collaborate closely, and deliver results that exceed expectations. </p>
+
+      </div>
+    </a>
+    <a class="card-style" href="#">
+      <div class="background" style="background-image: url(https://images.unsplash.com/photo-1543286386-2e659306cd6c?q=80&w=2670&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D)"></div>
+      <div class="content">
+        <p class="category"><i style='font-size:24px' class='fas'>&#xf061;</i></p>
+        <hr>
+        <h3 class="heading">Strategic Growth</h3>
+        <p class="category">We're not just developers; we're growth partners.</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+
+
+ <!-- <div class="slider">
+    <div class="item"><a href=""><img alt="logo" src="images/company logos/z"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/11/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/12/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/13/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/14/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/15/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/16/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/17/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/18/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/19/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/28/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/29/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/33/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/53/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/54/200/300"></a></div>
+    <div class="item"><a href=""><img alt="logo" src="https://picsum.photos/id/55/200/300"></a></div>
+</div>  -->
+
+
+
+
+
+
+
+  
+  <section  style="background-color: #e7e5e5ce;"><br>
+  <div class="slider-area">
+    <h2 >Our Clients</h2>
+    <div class="wrapper" style="background-color: #ffffff;">
+
+        <div class="item"><img alt="" src="images/company logos/company logos/hassonjee.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/vintech.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/kcbf_logo.jfif"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/Brijraj Electrical.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/iprs.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/mayur_dyes_and_chemicals.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/RAI RESIDENCY.jpeg"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/Shreeteva.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/Naresh Logo.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/vmc.png" ></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/pyramid.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/fertility_clinic.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/TURTLE HOME LOGO final-01.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/Preety Gupta Architecture.png"></div>
+        <!-- <div class="item"><img alt="" src="images/company logos/company logos/CRODA INDIA.png" ></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/Dayasagar Hospital.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/DNC LOGISTICS.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/av.png"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/Gruhalaxmi Associates.jpg"></div>
+        <div class="item"><img alt="" src="images/company logos/company logos/hindco-logo.png"></div>  -->
+       
+    </div>
+  </div><br><br>
+ </section>
+  <br>
+
+
+
+ <section style="background-image: url(images/whychoose.jpg);
+          background-repeat: no-repeat;background-size: cover; "><br> 
+  <div class="contact-form-container" >
+    <div class="form-content">
+        <h1 >Interested Already?<br>Contact Us</h1>
+    </div>
+
+    <form class="custom-form">
+        <p class="custom-title">Reach Out to Us</p>
+        <p class="custom-message">Fill in your details and we will get back to you shortly</p>
+        <div class="custom-flex">
+            <label>
+                <input class="custom-input" type="text" placeholder="" required="">
+                <span>Firstname</span>
+            </label>
+
+            <label>
+                <input class="custom-input" type="text" placeholder="" required="">
+                <span>Lastname</span>
+            </label>
+        </div>
+
+        <label>
+            <input class="custom-input" type="email" placeholder="" required="">
+            <span>Email</span>
+        </label>
+        <label>
+            <input class="custom-input" type="text" placeholder="" required="">
+            <span>Requirement</span>
+        </label>
+        <label>
+            <input class="custom-input" type="number" placeholder="" required="">
+            <span>Phone Number</span>
+        </label>
+
+        <button class="custom-submit">Submit</button>
+    </form>
+  </div><br>
+</section> 
+  <br>
+
+<div class="button-wrapper">
+    <a href="cancellation_and_refund.html" class="btn">Cancellation & Refund</a>
+    <a href="privacy_policy.html" class="btn">Privacy Policy</a>
+    <a href="shipping_policy.html" class="btn">Shipping Policy</a>
+    <a href="terms_and_conditions.html" class="btn">Terms & Conditions</a>
+</div>
+
+
+<style>
+ .button-wrapper {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn {
+    text-decoration: none;
+    padding: 12px 26px;
+    background: #0066ff;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    background: #004ecc;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+    .button-wrapper {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+</style>
+
+
+
+<br>
+   
+<div class="footer-container">
+    <div class="footer-row">
+        <div class="footer-col">
+            <h4>About Us</h4>
+            <p>With over 15+ years in website development, we provide end to end customization in mobile apps. We are expertise in framing fully functional and responsive web page design</p>
+           
+        </div>
+        <div class="footer-col">
+            <h4>Get In Touch</h4>
+            <p><i class="fa fa-map-marker-alt mr-2"></i> &nbsp;Jai Estate, Phase-1, MIDC, <br>&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;  Dombivli East, Thane <br>&nbsp; &nbsp;&nbsp;&nbsp;&nbsp; info@sednainfosystems.com 
+            </p>
+            <p><i class="fa-solid fa-phone"></i> <a href="tel:9920432160">&nbsp; 9920432160</a></p>
+            <p><i class="fa fa-envelope mr-2"></i> <a href="mailto:info@sednainfosystems.com">info@sednainfosystems.com</a></p>
+        </div>
+        <div class="footer-col">
+            <h4>Follow Us</h4>
+            <div class="footer-socials">
+                <a href="https://www.facebook.com/sednatechnologies" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.linkedin.com/company/sednatech/" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                <a href="https://www.instagram.com/technologiesinsedna/" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://wa.link/iqafhp" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Location</h4>
+            <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d15070.36167228452!2d73.1091669!3d19.2130837!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7ce2444304f01%3A0x93aa0c3363f2cc7e!2sSEDNA%20TECHNOLOGIES!5e0!3m2!1sen!2sin!4v1718265637206!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; <a href="#" >Sedna 2023</a>. All Rights Reserved. Powered by
+            <a class="font-weight-bold" href="https://sednainfosystems.com/web-development-company-in-mumbai/">Sedna</a>
+        </p>
+    </div>
+</div>
+  
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
+

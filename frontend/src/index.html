@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sedna Technologies — Quotation, Invoice & PDF Management System</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="images/sedna-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+  <app-root>
+    <style>
+      .sedna-boot-loader {
+        position: fixed; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 16px;
+        background: radial-gradient(circle at top, #0f294a 0%, #071529 100%);
+        color: #f8fafc; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      }
+      .sedna-boot-ring {
+        width: 52px; height: 52px; border-radius: 50%;
+        border: 3px solid rgba(56, 189, 248, 0.2);
+        border-top-color: #38bdf8; border-right-color: #2368C9;
+        animation: sednaBootSpin 0.85s linear infinite;
+      }
+      .sedna-boot-title { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; color: #e2e8f0; }
+      @keyframes sednaBootSpin { to { transform: rotate(360deg); } }
+    </style>
+    <div class="sedna-boot-loader">
+      <div class="sedna-boot-ring"></div>
+      <div class="sedna-boot-title">SEDNA TECHNOLOGIES</div>
+    </div>
+  </app-root>
+</body>
+</html>

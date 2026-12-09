@@ -1,0 +1,26 @@
+.app-viewport-stage {
+  min-height: 100vh;
+  transform-origin: center center;
+}
+
+.app-viewport-stage--waiting {
+  opacity: 0;
+  transform: scale(1.012);
+}
+
+.app-viewport-stage--revealing {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.62s cubic-bezier(0.33, 1, 0.68, 1) 0.08s,
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-viewport-stage--waiting,
+  .app-viewport-stage--revealing {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.15s ease;
+  }
+}

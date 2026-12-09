@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#F6FAFF" />
+      <stop offset="100%" stop-color="#E7F0FD" />
+    </linearGradient>
+    <linearGradient id="waveGrad1" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DCE9FB" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#B9D3F8" stop-opacity="0.72" />
+    </linearGradient>
+    <linearGradient id="waveGrad2" x1="20%" y1="100%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#E7F0FD" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#9DC2F5" stop-opacity="0.65" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" fill="url(#bgGrad)" />
+  <path d="M480,320 C670,285 780,145 1030,60 C1105,35 1160,18 1200,0 L1200,320 Z" fill="url(#waveGrad1)" />
+  <path d="M670,320 C820,255 920,165 1200,85 L1200,320 Z" fill="url(#waveGrad2)" />
+  <path d="M840,320 C950,260 1070,205 1200,170 L1200,320 Z" fill="#5489D8" fill-opacity="0.16" />
+</svg>

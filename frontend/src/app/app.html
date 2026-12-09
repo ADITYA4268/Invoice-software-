@@ -1,0 +1,10 @@
+<app-global-loader />
+<div
+  class="app-viewport-stage"
+  [class.app-viewport-stage--waiting]="transition.state() === 'TRANSITION_COMPLETE' && !transition.fadingToDashboard()"
+  [class.app-viewport-stage--revealing]="transition.fadingToDashboard()"
+>
+  <router-outlet></router-outlet>
+</div>
+<app-sedna-login-transition />
+<app-sedna-logout-transition />
