@@ -323,7 +323,7 @@ import { OrgSwitchTransitionComponent } from './org-switch-transition.component'
                       (click)="selectOrganization(org.id)"
                     >
                       <div class="org-logo-badge" [class.non-gst]="!org.is_gst_registered">
-                        {{ org.is_gst_registered ? 'SI' : 'ST' }}
+                        {{ org.is_gst_registered ? 'ST' : 'SI' }}
                       </div>
                       <div class="org-option-meta">
                         <div class="org-option-name">{{ org.name }}</div>
@@ -1461,16 +1461,9 @@ export class ShellComponent {
         const remaining = Math.max(0, minAnimMs - elapsed);
 
         setTimeout(() => {
-          const currentUrl = this.router.url;
-          this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-            this.router.navigateByUrl(currentUrl);
-          });
           this.orgAnimFadingOut.set(true);
           setTimeout(() => {
-            this.orgAnimVisible.set(false);
-            this.orgAnimActive.set(false);
-            this.orgAnimFadingOut.set(false);
-            this.switchingOrg.set(false);
+            window.location.reload();
           }, 360);
         }, remaining);
       },
