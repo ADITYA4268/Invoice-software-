@@ -82,6 +82,9 @@ import { Quotation, QuotationVersionSummary } from '../../core/models';
                 <i class="fa fa-copy"></i> Duplicate
               </button>
             }
+            <a [routerLink]="['/quotations', quotation()!.id, 'edit']" class="btn btn-secondary btn-sm" title="Edit Quotation">
+              <i class="fa fa-pen"></i> Edit
+            </a>
             <button (click)="printDocument()" class="btn btn-secondary btn-sm" [disabled]="printing() || loadingVersion()">
               <i class="fa fa-print"></i> {{ printing() ? 'Preparing...' : 'Print' }}
             </button>
@@ -172,8 +175,7 @@ import { Quotation, QuotationVersionSummary } from '../../core/models';
             </div>
             <div class="company-box">
               <div class="comp-name">SEDNA TECHNOLOGIES</div>
-              <div class="comp-tagline">#START #SUSTAIN #SUCCEED</div>
-              <div class="comp-addr">B-317, Jai Industrial Estate, Phase-1, MIDC, Dombivli E, Thane 421203</div>
+              <div class="comp-addr">B-317, Jai Estate, Dombivli E-421203</div>
               <div class="comp-contact">
                 <span><i class="fa fa-phone"></i> 9421830074 / 8425043894</span>
                 <span class="sep">&bull;</span>
@@ -190,9 +192,6 @@ import { Quotation, QuotationVersionSummary } from '../../core/models';
               <span class="meta-lbl">DOCUMENT NUMBER</span>
               <span class="meta-val font-mono">
                 {{ displayedDoc()!.quotation_number }}
-                @if (selectedVersionMeta()) {
-                  <span class="meta-ver-tag">({{ selectedVersionMeta()!.version_label }})</span>
-                }
               </span>
             </div>
             <div class="meta-item">

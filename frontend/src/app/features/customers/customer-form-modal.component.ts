@@ -91,34 +91,8 @@ import { Customer } from '../../core/models';
               </div>
 
               <div class="form-group">
-                <label>City</label>
-                <input type="text" [(ngModel)]="formData.city" class="form-control" placeholder="e.g. Dombivli" />
-              </div>
-
-              <div class="form-group">
                 <label>State</label>
                 <input type="text" [(ngModel)]="formData.state" class="form-control" placeholder="e.g. Maharashtra" />
-              </div>
-
-              <div class="form-group">
-                <label>PIN Code</label>
-                <input
-                  type="text"
-                  name="pincode"
-                  maxlength="6"
-                  [(ngModel)]="formData.pincode"
-                  (ngModelChange)="onPincodeChange($event)"
-                  class="form-control"
-                  placeholder="e.g. 421201"
-                />
-                @if (pinHint()) {
-                  <div class="lookup-hint" [class.lookup-hint-warn]="pinHintIsWarn()" [class.lookup-hint-ok]="pinHintIsOk()">
-                    @if (pinLoading()) {
-                      <i class="fa fa-spinner fa-spin"></i>
-                    }
-                    <span>{{ pinHint() }}</span>
-                  </div>
-                }
               </div>
 
               <div class="form-group">

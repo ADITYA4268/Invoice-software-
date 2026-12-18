@@ -119,6 +119,9 @@ import { CustomerProfilePanelComponent } from './customer-profile-panel.componen
                       <button (click)="toggleCustomerStatus(c)" class="btn-icon" [title]="c.is_active ? 'Deactivate' : 'Activate'">
                         <i class="fa" [ngClass]="c.is_active ? 'fa-toggle-on text-success' : 'fa-toggle-off text-muted'"></i>
                       </button>
+                      <button (click)="deleteCustomer(c)" class="btn-icon" style="color: #dc2626;" title="Delete Customer">
+                        <i class="fa fa-trash"></i>
+                      </button>
                     </td>
                   </tr>
                 }
@@ -166,6 +169,10 @@ import { CustomerProfilePanelComponent } from './customer-profile-panel.componen
     .master-pane {
       flex: 1;
       min-width: 0;
+    }
+    .table-responsive {
+      overflow-x: auto;
+      width: 100%;
     }
     .detail-pane {
       width: 500px;
@@ -385,7 +392,10 @@ export class CustomerListComponent implements OnInit {
     this.loading.set(true);
     this.api.getCustomers({ 
       search: this.searchQuery || undefined,
-      is_active: this.statusFilter !== '' ? this.statusFilter === 'true' : undefined 
+      is_active: this.statusFilter !== '' ? this.statusFilter === 'true' : undefined,
+      limit: 500,
+      sortBy: 'customer_code',
+      sortOrder: 'ASC'
     }).subscribe({
       next: (res) => {
         this.customers.set(res.data || []);
@@ -429,6 +439,22 @@ export class CustomerListComponent implements OnInit {
     this.api.updateCustomerStatus(c.id, !c.is_active).subscribe({
       next: () => this.loadCustomers(),
       error: (err) => alert(err.error?.message || 'Failed to update status')
+    });
+  }
+
+  deleteCustomer(c: Customer) {
+    const custName = c.name || c.customer_name || 'Customer';
+    if (!confirm(`Are you sure you want to delete customer "${custName}"?`)) {
+      return;
+    }
+    this.api.deleteCustomer(c.id).subscribe({
+      next: () => {
+        if (this.selectedCustomerId() === c.id) {
+          this.selectedCustomerId.set(null);
+        }
+        this.loadCustomers();
+      },
+      error: (err) => alert(err.error?.error || err.error?.message || 'Failed to delete customer.')
     });
   }
 }

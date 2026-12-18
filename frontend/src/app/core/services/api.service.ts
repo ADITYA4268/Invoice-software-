@@ -335,6 +335,14 @@ export class ApiService {
     return this.put<{ success: boolean; data: User }>(`/users/${id}`, data);
   }
 
+  deleteCustomer(id: number): Observable<{ success: boolean; data: any }> {
+    return this.delete<{ success: boolean; data: any }>(`/customers/${id}`);
+  }
+
+  deleteUser(id: number): Observable<{ success: boolean; data: any }> {
+    return this.delete<{ success: boolean; data: any }>(`/users/${id}`);
+  }
+
   // Customers Additional Emails
   addCustomerEmail(customerId: number, email: string, label?: string): Observable<any> {
     return this.post<any>(`/customers/${customerId}/emails`, { email, label });

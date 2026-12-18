@@ -1,5 +1,6 @@
 import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
@@ -224,23 +225,6 @@ import { LoginTransitionService } from '../../core/services/login-transition.ser
               </button>
             </form>
 
-            <!-- Quick Demo Login -->
-            <div class="demo-section">
-              <div class="demo-divider">
-                <span>QUICK DEMO LOGIN:</span>
-              </div>
-              <div class="demo-chips-grid">
-                <button type="button" (click)="fillDemo('admin')" class="gold-demo-chip" title="Login as Administrator">
-                  <i class="fa fa-shield-halved"></i> Admin
-                </button>
-                <button type="button" (click)="fillDemo('sales')" class="gold-demo-chip" title="Login as Sales Officer">
-                  <i class="fa fa-user-tie"></i> Sales
-                </button>
-                <button type="button" (click)="fillDemo('accounts')" class="gold-demo-chip" title="Login as Accounts Officer">
-                  <i class="fa fa-file-invoice-dollar"></i> Accounts
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </main>
@@ -248,7 +232,7 @@ import { LoginTransitionService } from '../../core/services/login-transition.ser
       <!-- Bottom Footer -->
       <footer class="login-footer">
         <div class="footer-left">
-          &copy; Copyright 2026 Sedna Technologies. All rights reserved.
+          &copy; Copyright 2026 Sedna Technologies. All rights reserved.<span style="opacity: 0.22; font-size: 10px; margin-left: 6px; user-select: none;">adi</span>
         </div>
         <div class="footer-right">
           <a href="javascript:void(0)">Privacy Policy</a>
@@ -362,7 +346,7 @@ import { LoginTransitionService } from '../../core/services/login-transition.ser
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: transparent;
+      background: transparent !important;
       padding: 0;
       border: none;
       box-shadow: none;
@@ -646,6 +630,7 @@ import { LoginTransitionService } from '../../core/services/login-transition.ser
     .password-input-wrap {
       border-radius: 6px;
       isolation: isolate;
+      overflow: hidden;
       transition: background-color 0.22s ease;
     }
 
@@ -660,7 +645,7 @@ import { LoginTransitionService } from '../../core/services/login-transition.ser
     .password-input-wrap.beam-active .glass-input--password {
       position: relative;
       z-index: 2;
-      background: transparent;
+      background: transparent !important;
       border-color: rgba(250, 204, 21, 0.85);
       box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35), 0 0 18px rgba(250, 204, 21, 0.22);
       color: #090d16;
@@ -691,6 +676,8 @@ import { LoginTransitionService } from '../../core/services/login-transition.ser
       );
       clip-path: polygon(100% 50%, 100% 50%, 100% 50%);
       filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.45));
+      will-change: clip-path, opacity;
+      backface-visibility: hidden;
       transition:
         clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1),
         opacity 0.2s ease;
@@ -1296,9 +1283,9 @@ export class LoginComponent {
   @ViewChild('passwordInput') passwordInput?: ElementRef<HTMLInputElement>;
   @ViewChild('wrongWipe') wrongWipe?: ElementRef<HTMLDivElement>;
 
-  email = 'admin@sednainfosystems.com';
-  password = 'SednaAdmin@2026!';
-  rememberMe = true;
+  email = localStorage.getItem('sedna_remember_email') || '';
+  password = localStorage.getItem('sedna_remember_password') || '';
+  rememberMe = !!localStorage.getItem('sedna_remember_email');
   showPassword = signal(false);
   wrongPasswordAnim = signal(false);
   loading = signal(false);
@@ -1311,6 +1298,9 @@ export class LoginComponent {
   togglePasswordVisibility() {
     const next = !this.showPassword();
     this.showPassword.set(next);
+    if (this.passwordInput?.nativeElement) {
+      this.passwordInput.nativeElement.type = next ? 'text' : 'password';
+    }
     if (next) {
       // Aim pupil leftward along the light beam toward the revealed text
       this.eyeOffsetX.set(-2.2);
@@ -1383,6 +1373,13 @@ export class LoginComponent {
 
     this.auth.login({ email: this.email, password: this.password }).subscribe({
       next: () => {
+        if (this.rememberMe) {
+          localStorage.setItem('sedna_remember_email', this.email);
+          localStorage.setItem('sedna_remember_password', this.password);
+        } else {
+          localStorage.removeItem('sedna_remember_email');
+          localStorage.removeItem('sedna_remember_password');
+        }
         const runId = this.transition.start(rect);
         this.transition.markAuthSuccess(runId);
       },
@@ -1412,7 +1409,6 @@ export class LoginComponent {
         wipeEl.style.clipPath = 'inset(0 0 0 0)';
         wipeEl.style.opacity = '1';
         this.wrongTimer = setTimeout(() => {
-          this.password = '';
           this.dismissWrongPasswordEffect();
         }, 1200);
         return;
@@ -1431,7 +1427,6 @@ export class LoginComponent {
 
       this.wrongTimer = setTimeout(() => {
         // Clear wrong password cleanly right as the red wipe sweeps away (matching video frame 00:02)
-        this.password = '';
       }, 1520);
 
       this.wrongWipeAnimation.onfinish = () => {
@@ -1487,7 +1482,7 @@ export class LoginComponent {
       return;
     }
     this.forgotLoading.set(true);
-    this.http.post<any>('/api/v1/auth/forgot-password', { email: this.forgotEmail.trim() }).subscribe({
+    this.http.post<any>(`${environment.apiUrl}/auth/forgot-password`, { email: this.forgotEmail.trim() }).subscribe({
       next: (res) => {
         this.forgotLoading.set(false);
         this.forgotMsg.set(res?.message || 'OTP sent to your email.');
@@ -1509,7 +1504,7 @@ export class LoginComponent {
     }
     this.forgotLoading.set(true);
     this.http
-      .post<any>('/api/v1/auth/reset-password', {
+      .post<any>(`${environment.apiUrl}/auth/reset-password`, {
         email: this.forgotEmail.trim(),
         otp: this.forgotOtp.trim(),
         newPassword: this.forgotNewPassword,

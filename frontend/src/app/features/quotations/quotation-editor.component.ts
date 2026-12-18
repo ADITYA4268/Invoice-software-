@@ -1439,7 +1439,15 @@ export class QuotationEditorComponent implements OnInit {
           this.customerId = q.customer_id;
           this.customerAddress = q.customer_address || '';
           this.customerEmail = q.customer_email || '';
-          this.documentDate = q.document_date.split('T')[0];
+          if (typeof q.document_date === 'string' && q.document_date.includes('T')) {
+            const d = new Date(q.document_date);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            this.documentDate = `${y}-${m}-${day}`;
+          } else {
+            this.documentDate = q.document_date;
+          }
           this.customerFacingDate = q.customer_facing_date || '';
           this.quotationTitle = q.quotation_title || 'QUOTATION';
           this.subject = q.subject;

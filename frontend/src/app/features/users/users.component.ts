@@ -54,6 +54,9 @@ import { User } from '../../core/models';
                   <button (click)="openEditModal(u)" class="btn-icon" title="Edit User">
                     <i class="fa fa-pen"></i>
                   </button>
+                  <button (click)="deleteUser(u)" class="btn-icon" style="color: #dc2626; margin-left: 6px;" title="Delete User">
+                    <i class="fa fa-trash"></i>
+                  </button>
                 </td>
               </tr>
             }
@@ -80,12 +83,12 @@ import { User } from '../../core/models';
 
                 <div class="form-group full-width">
                   <label>Email Address *</label>
-                  <input type="email" [(ngModel)]="userForm.email" class="form-control" placeholder="e.g. rahul@sednainfosystems.com" [disabled]="!!editingUser()" />
+                  <input type="email" [(ngModel)]="userForm.email" class="form-control" placeholder="e.g. rahul@sednainfosystems.com" [disabled]="!!editingUser()" autocomplete="off" />
                 </div>
 
                 <div class="form-group full-width">
                   <label>{{ editingUser() ? 'New Password (leave blank to keep current)' : 'Password *' }}</label>
-                  <input type="password" [(ngModel)]="userForm.password" class="form-control" />
+                  <input type="password" [(ngModel)]="userForm.password" class="form-control" autocomplete="new-password" />
                 </div>
 
                 <div class="form-group">
@@ -296,5 +299,20 @@ export class UserManagementComponent implements OnInit {
         }
       });
     }
+  }
+
+  deleteUser(u: User) {
+    const label = u.name || u.full_name || u.email;
+    if (!confirm(`Are you sure you want to delete user "${label}"?`)) {
+      return;
+    }
+    this.api.deleteUser(u.id).subscribe({
+      next: () => {
+        this.loadUsers();
+      },
+      error: (err) => {
+        alert(err.error?.message || 'Failed to delete user.');
+      }
+    });
   }
 }

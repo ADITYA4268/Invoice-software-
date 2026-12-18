@@ -244,12 +244,14 @@ import { CountUpDirective } from '../../shared/directives/count-up.directive';
                     </tr>
                   } @empty {
                     <tr>
-                      <td colspan="8" class="empty-state">
-                        <i class="fa fa-file-invoice empty-icon"></i>
-                        <p>No invoices found matching criteria.</p>
-                        <a routerLink="/invoices/new" class="btn-zoho-new btn-sm mt-2">
-                          <i class="fa fa-plus"></i> Create New Invoice
-                        </a>
+                      <td colspan="8">
+                        <div class="empty-state">
+                          <i class="fa fa-file-invoice empty-icon"></i>
+                          <p>No invoices found matching criteria.</p>
+                          <a routerLink="/invoices/new" class="btn-zoho-new btn-sm mt-2">
+                            <i class="fa fa-plus"></i> Create New Invoice
+                          </a>
+                        </div>
                       </td>
                     </tr>
                   }

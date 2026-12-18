@@ -66,6 +66,11 @@ import { Invoice, Payment } from '../../core/models';
               }
             </div>
 
+            <!-- Edit Button -->
+            <a [routerLink]="['/invoices', invoice()!.id, 'edit']" class="btn btn-secondary btn-sm" title="Edit Invoice">
+              <i class="fa fa-pen"></i> Edit
+            </a>
+
             <!-- Share Button -->
             <button type="button" class="btn btn-secondary btn-sm" (click)="openShareModal()">
               <i class="fa fa-share-from-square"></i> Share
@@ -149,9 +154,9 @@ import { Invoice, Payment } from '../../core/models';
               <img src="/images/sedna-logo.png" alt="Sedna Technologies" class="doc-logo" />
               <div class="supplier-text">
                 <div class="comp-title">Sedna Technologies</div>
-                <div>B 308 / 317, Jai Estate</div>
-                <div>Phase 1, MIDC</div>
-                <div>Dombivli (E) Maharashtra 421202</div>
+                <div>B-317, Jai Estate, Dombivli E-421203</div>
+                <div>9421830074 / 8425043894</div>
+                <div>info@sednainfosystems.com</div>
                 <div>India</div>
                 <div class="comp-gstin">GSTIN 27ABWPN8632L1ZP</div>
               </div>
@@ -265,9 +270,6 @@ import { Invoice, Payment } from '../../core/models';
                 <tr>
                   <td class="text-center">{{ $index + 1 }}</td>
                   <td class="text-left">
-                    @if (item.item_source === 'ADDITIONAL') {
-                      <span class="item-badge-add">ADDITIONAL</span><br>
-                    }
                     <div class="item-name-bold">{{ getItemTitle(item) }}</div>
                     @if (shouldShowItemDescription(item)) {
                       <div class="item-desc-text" style="white-space: pre-line;">{{ item.description }}</div>
@@ -1022,8 +1024,9 @@ import { Invoice, Payment } from '../../core/models';
 
     .detail-topbar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
       margin-bottom: 1.5rem;
       background: white;
       padding: 1.25rem 1.75rem;
@@ -1052,6 +1055,7 @@ import { Invoice, Payment } from '../../core/models';
       font-size: 1.6rem;
       font-family: var(--font-heading);
       color: var(--navy);
+      white-space: nowrap;
     }
 
     .status-chip {
@@ -1276,15 +1280,16 @@ import { Invoice, Payment } from '../../core/models';
     .text-left { text-align: left; }
 
     .item-name-bold {
-      font-weight: 700;
-      color: #000000;
+      font-weight: 500;
+      color: #1e293b;
+      font-size: 15px;
     }
 
     .item-desc-text {
-      color: #4b5563;
-      font-size: 12px;
+      color: #475569;
+      font-size: 14px;
       margin-top: 3px;
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
     .item-badge-add {
