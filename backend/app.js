@@ -39,10 +39,10 @@ __modules["./app.js"] = {
             SMTP_HOST: process.env.SMTP_HOST || 'smtp.gmail.com',
             SMTP_PORT: process.env.SMTP_PORT || '587',
             SMTP_SECURE: process.env.SMTP_SECURE || 'false',
-            SMTP_USER: process.env.SMTP_USER || 'sednatech.help@gmail.com',
-            SMTP_PASS: process.env.SMTP_PASS || 'vbst yigo bvvx cdgb',
+            SMTP_USER: process.env.SMTP_USER || 'asksedna@gmail.com',
+            SMTP_PASS: process.env.SMTP_PASS || 'sgfl xlwn tfpp nefr',
             SMTP_FROM_NAME: process.env.SMTP_FROM_NAME || 'Sedna Technologies',
-            SMTP_FROM_EMAIL: process.env.SMTP_FROM_EMAIL || 'sednatech.help@gmail.com',
+            SMTP_FROM_EMAIL: process.env.SMTP_FROM_EMAIL || 'asksedna@gmail.com',
         });
         const express_1 = __importDefault(require("express"));
         const cors_1 = __importDefault(require("cors"));
@@ -234,7 +234,7 @@ __modules["./config/environment.js"] = {
             jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
             databaseUrl: process.env.DATABASE_URL || 'mysql://root:@localhost:3306/sedna_quotation_invoice',
             puppeteerExecutablePath: process.env.PUPPETEER_EXECUTABLE_PATH ||
-                'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+                (process.platform === 'win32' ? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' : ''),
             smtp: {
                 host: process.env.SMTP_HOST || '',
                 port: parseInt(process.env.SMTP_PORT || '587', 10),
@@ -2277,6 +2277,9 @@ __modules["./modules/emails/email.service.js"] = {
                     host: environment_1.config.smtp.host,
                     port: environment_1.config.smtp.port,
                     secure: environment_1.config.smtp.secure,
+                    connectionTimeout: 10000,
+                    greetingTimeout: 10000,
+                    socketTimeout: 15000,
                     auth: {
                         user: environment_1.config.smtp.user,
                         pass: environment_1.config.smtp.pass,
@@ -2544,26 +2547,28 @@ ${senderName}`;
                 const ccList = parseAndValidateEmails(log.cc_emails);
                 const bccList = parseAndValidateEmails(log.bcc_emails);
                 const safeFileNum = String(invoice.invoice_number).replace(/[\/\\|]/g, '_');
-                const pdfBuffer = await pdf_service_1.PdfService.generateInvoicePdf(invoice.id, organizationId);
-                await (0, database_1.query)('UPDATE email_delivery_logs SET retry_count = retry_count + 1, last_attempted_at = NOW() WHERE id = ?', [logId]);
-                try {
-                    await this.deliverViaSmtp({
-                        from: fromHeader,
-                        to: toList,
-                        cc: ccList,
-                        bcc: bccList,
-                        subject: log.subject,
-                        html: log.body_html || '',
-                        attachments: [{ filename: `${safeFileNum}.pdf`, content: pdfBuffer, contentType: 'application/pdf' }],
-                    });
-                    await (0, database_1.query)(`UPDATE email_delivery_logs SET status = 'SENT', delivered_at = NOW(), sent_at = NOW(), error_message = NULL, sent_by_id = ? WHERE id = ?`, [userId, logId]);
-                    return { id: logId, status: 'SENT' };
-                }
-                catch (err) {
-                    const errMsg = err?.message || 'Retry failed.';
-                    await (0, database_1.query)('UPDATE email_delivery_logs SET status = \'FAILED\', error_message = ? WHERE id = ?', [errMsg, logId]);
-                    throw { statusCode: 502, isOperational: true, message: errMsg };
-                }
+                await (0, database_1.query)("UPDATE email_delivery_logs SET status = 'PENDING', retry_count = retry_count + 1, last_attempted_at = NOW(), error_message = NULL WHERE id = ?", [logId]);
+                setImmediate(async () => {
+                    try {
+                        const pdfBuffer = await pdf_service_1.PdfService.generateInvoicePdf(invoice.id, organizationId);
+                        await this.deliverViaSmtp({
+                            from: fromHeader,
+                            to: toList,
+                            cc: ccList,
+                            bcc: bccList,
+                            subject: log.subject,
+                            html: log.body_html || '',
+                            attachments: [{ filename: `${safeFileNum}.pdf`, content: pdfBuffer, contentType: 'application/pdf' }],
+                        });
+                        await (0, database_1.query)(`UPDATE email_delivery_logs SET status = 'SENT', delivered_at = NOW(), sent_at = NOW(), error_message = NULL, sent_by_id = ? WHERE id = ?`, [userId, logId]);
+                    }
+                    catch (err) {
+                        const errMsg = err?.message || 'Retry failed.';
+                        await (0, database_1.query)('UPDATE email_delivery_logs SET status = \'FAILED\', error_message = ? WHERE id = ?', [errMsg, logId]);
+                        logger_1.logger.error('Async email retry failed:', err);
+                    }
+                });
+                return { id: logId, status: 'PENDING' };
             }
             /**
              * Database-backed 2-day automatic payment reminder processor.
@@ -3716,7 +3721,7 @@ __modules["./modules/invoices/invoice.service.js"] = {
                 const org = await organization_service_1.OrganizationService.getById(organizationId);
                 const company = await company_service_1.CompanyService.getProfile(organizationId);
                 const customer = await customer_service_1.CustomerService.getById(data.customer_id, organizationId);
-                const isGstRegistered = Boolean(org.is_gst_registered && company.is_gst_registered);
+                const isGstRegistered = Boolean(org.is_gst_registered);
                 const resolvedInvoiceType = isGstRegistered ? (data.invoice_type || 'TAX_INVOICE') : 'INVOICE';
                 const issueDate = data.issue_date ? new Date(data.issue_date) : new Date();
                 const formattedIssueDate = issueDate.toISOString().split('T')[0];
@@ -3841,18 +3846,18 @@ __modules["./modules/invoices/invoice.service.js"] = {
             }
             static async update(id, data, userId, organizationId = 1) {
                 const existing = await this.getById(id, organizationId);
-                if (existing.status !== 'DRAFT') {
+                if (existing.status === 'CANCELLED') {
                     throw {
                         statusCode: 400,
                         isOperational: true,
-                        message: 'Only DRAFT invoices can be edited directly. Issued or cancelled invoices cannot be modified.',
+                        message: 'Cancelled invoices cannot be modified.',
                     };
                 }
                 const org = await organization_service_1.OrganizationService.getById(organizationId);
                 const company = await company_service_1.CompanyService.getProfile(organizationId);
                 const customerId = data.customer_id || existing.customer_id;
                 const customer = await customer_service_1.CustomerService.getById(customerId, organizationId);
-                const isGstRegistered = Boolean(org.is_gst_registered && company.is_gst_registered);
+                const isGstRegistered = Boolean(org.is_gst_registered);
                 const issueDate = data.issue_date ? new Date(data.issue_date) : new Date(existing.issue_date);
                 const formattedIssueDate = issueDate.toISOString().split('T')[0];
                 const dueDate = data.due_date ? new Date(data.due_date) : new Date(existing.due_date);
@@ -3897,6 +3902,7 @@ __modules["./modules/invoices/invoice.service.js"] = {
           grand_total = ?,
           grand_total_in_words = ?,
           balance_due = ?,
+          payment_status = ?,
           customer_snapshot = ?,
           company_snapshot = ?,
           updated_at = NOW()
@@ -3924,12 +3930,16 @@ __modules["./modules/invoices/invoice.service.js"] = {
                         calc.round_off,
                         calc.grand_total,
                         calc.grand_total_in_words,
-                        calc.grand_total - Number(existing.paid_amount || 0),
+                        Math.max(0, calc.grand_total - Number(existing.paid_amount || 0)),
+                        Math.max(0, calc.grand_total - Number(existing.paid_amount || 0)) <= 0
+                            ? 'PAID'
+                            : (Number(existing.paid_amount || 0) > 0 ? 'PARTIALLY_PAID' : (existing.payment_status === 'OVERDUE' ? 'OVERDUE' : 'UNPAID')),
                         JSON.stringify(customer),
                         JSON.stringify(company),
                         id,
                     ]);
                     // 2. Replace invoice_items
+                    await conn.execute("DELETE FROM document_files WHERE entity_type = 'INVOICE' AND entity_id = ? AND organization_id = ?", [id, organizationId]);
                     await conn.execute('DELETE FROM invoice_items WHERE invoice_id = ?', [id]);
                     for (const it of calc.items) {
                         await conn.execute(`INSERT INTO invoice_items (
@@ -4070,7 +4080,7 @@ __modules["./modules/invoices/invoice.service.js"] = {
                 const quotation = await quotation_service_1.QuotationService.getById(quotationId, organizationId);
                 const org = await organization_service_1.OrganizationService.getById(organizationId);
                 const company = await company_service_1.CompanyService.getProfile(organizationId);
-                const isGstRegistered = Boolean(org.is_gst_registered && company.is_gst_registered);
+                const isGstRegistered = Boolean(org.is_gst_registered);
                 // Duplicate conversion check
                 const existing = await (0, database_1.query)('SELECT id, invoice_number FROM invoices WHERE quotation_id = ? AND organization_id = ?', [quotationId, organizationId]);
                 if (existing.length > 0) {
@@ -4177,13 +4187,6 @@ __modules["./modules/invoices/invoice.service.js"] = {
             }
             static async deleteDraft(id, userId, organizationId = 1) {
                 const invoice = await this.getById(id, organizationId);
-                if (invoice.status !== 'DRAFT') {
-                    throw {
-                        statusCode: 400,
-                        isOperational: true,
-                        message: 'Only DRAFT invoices can be deleted. Issued invoices must be cancelled instead.',
-                    };
-                }
                 if (Number(invoice.paid_amount || 0) > 0 || (invoice.payments && invoice.payments.length > 0)) {
                     throw {
                         statusCode: 400,
@@ -4192,9 +4195,13 @@ __modules["./modules/invoices/invoice.service.js"] = {
                     };
                 }
                 await (0, database_1.withTransaction)(async (conn) => {
+                    await conn.execute('DELETE FROM debit_notes WHERE invoice_id = ? AND organization_id = ?', [id, organizationId]);
+                    await conn.execute('DELETE FROM payment_drafts WHERE invoice_id = ? AND organization_id = ?', [id, organizationId]);
+                    await conn.execute("DELETE FROM email_delivery_logs WHERE entity_type = 'INVOICE' AND entity_id = ? AND organization_id = ?", [id, organizationId]);
+                    await conn.execute("DELETE FROM document_files WHERE entity_type = 'INVOICE' AND entity_id = ? AND organization_id = ?", [id, organizationId]);
                     await conn.execute('DELETE FROM invoices WHERE id = ? AND organization_id = ?', [id, organizationId]);
                     await conn.execute(`INSERT INTO audit_logs (organization_id, user_id, action, entity_type, entity_id, old_values)
-         VALUES (?, ?, 'DELETE_DRAFT_INVOICE', 'INVOICE', ?, ?)`, [organizationId, userId, id, JSON.stringify({ invoice_number: invoice.invoice_number })]);
+         VALUES (?, ?, 'DELETE_INVOICE', 'INVOICE', ?, ?)`, [organizationId, userId, id, JSON.stringify({ invoice_number: invoice.invoice_number })]);
                 });
                 return { deleted: true, id };
             }
@@ -5286,9 +5293,20 @@ __modules["./modules/pdf/pdf.service.js"] = {
             static browserPromise = null;
             static async getBrowser() {
                 if (!this.browserPromise) {
-                    logger_1.logger.info(`Launching PDF rendering engine via browser at: ${environment_1.config.puppeteerExecutablePath}`);
+                    let execPath = environment_1.config.puppeteerExecutablePath;
+                    if (!execPath && process.platform !== 'win32') {
+                        const candidates = [
+                            '/usr/bin/google-chrome',
+                            '/usr/bin/google-chrome-stable',
+                            '/usr/bin/chromium',
+                            '/usr/bin/chromium-browser',
+                            '/snap/bin/chromium',
+                        ];
+                        execPath = candidates.find((p) => fs_1.default.existsSync(p)) || '';
+                    }
+                    logger_1.logger.info(`Launching PDF rendering engine via browser at: ${execPath || '(default)'}`);
                     this.browserPromise = puppeteer_core_1.default.launch({
-                        executablePath: environment_1.config.puppeteerExecutablePath,
+                        ...(execPath ? { executablePath: execPath } : {}),
                         headless: true,
                         args: [
                             '--no-sandbox',
@@ -6242,9 +6260,7 @@ __modules["./modules/pdf/templates/invoice-template.js"] = {
                 return `${day}/${month}/${year}`;
             };
             const items = invoice.items || [];
-            const isGstInvoice = invoice.invoice_type === 'TAX_INVOICE' &&
-                company?.is_gst_registered !== false &&
-                company?.is_gst_registered !== 0;
+            const isGstInvoice = invoice.invoice_type === 'TAX_INVOICE';
             const isIntraState = Number(invoice.cgst_amount || 0) > 0 ||
                 Number(invoice.sgst_amount || 0) > 0 ||
                 (!invoice.igst_amount && (invoice.place_of_supply || '').includes('27'));
@@ -6810,7 +6826,7 @@ __modules["./modules/pdf/templates/invoice-template.js"] = {
             ${company.account_number ? `<div>A/c No: ${company.account_number}</div>` : ''}
             <div>A/c Name: ${company.account_holder || company.legal_name || 'Sedna Technologies'}</div>
             ${company.ifsc ? `<div>IFSC: ${company.ifsc}</div>` : ''}
-            ${isGstInvoice && company.gstin ? `<div>GST IN No: ${company.gstin} State: ${company.state || 'Maharashtra'} Code: ${company.state_code || '27'}</div>` : ''}
+            ${isGstInvoice && company.gstin ? `<div>GST IN No: ${company.gstin}</div><div>State: ${company.state || 'Maharashtra'}</div><div>Code: ${company.state_code || '27'}</div>` : ''}
           </div>
         </div>
       </td>
@@ -6826,17 +6842,17 @@ __modules["./modules/pdf/templates/invoice-template.js"] = {
                     : isIntraState
                         ? `
             <tr>
-              <td class="calc-label">CGST9 (9%)</td>
+              <td class="calc-label">CGST - 9%</td>
               <td class="calc-val">${formatInr(invoice.cgst_amount)}</td>
             </tr>
             <tr>
-              <td class="calc-label">SGST9 (9%)</td>
+              <td class="calc-label">SGST - 9%</td>
               <td class="calc-val">${formatInr(invoice.sgst_amount)}</td>
             </tr>
           `
                         : `
             <tr>
-              <td class="calc-label">IGST18 (18%)</td>
+              <td class="calc-label">IGST - 18%</td>
               <td class="calc-val">${formatInr(invoice.igst_amount)}</td>
             </tr>
           `}
@@ -9004,6 +9020,16 @@ __modules["./modules/quotations/quotation.controller.js"] = {
                 next(err);
             }
         });
+        // DELETE /api/v1/quotations/:id
+        router.delete('/:id', async (req, res, next) => {
+            try {
+                const result = await quotation_service_1.QuotationService.delete(Number(req.params.id), req.user.id, req.organization.id);
+                res.json({ success: true, data: result });
+            }
+            catch (err) {
+                next(err);
+            }
+        });
         // GET /api/v1/quotations/:id/versions - List version history (Original Quotation, Version 1, Version 2...)
         router.get('/:id/versions', async (req, res, next) => {
             try {
@@ -9615,6 +9641,25 @@ __modules["./modules/quotations/quotation.service.js"] = {
                     items: source.items,
                 };
                 return this.create(createData, userId, organizationId);
+            }
+            static async delete(id, userId, organizationId = 1) {
+                const quote = await this.getById(id, organizationId);
+                const invRows = await (0, database_1.query)('SELECT id FROM invoices WHERE quotation_id = ? AND organization_id = ? LIMIT 1', [id, organizationId]);
+                if (invRows.length > 0) {
+                    throw {
+                        statusCode: 400,
+                        isOperational: true,
+                        message: 'Cannot delete quotation already converted to an invoice.',
+                    };
+                }
+                await (0, database_1.withTransaction)(async (conn) => {
+                    await conn.execute("DELETE FROM email_delivery_logs WHERE entity_type = 'QUOTATION' AND entity_id = ? AND organization_id = ?", [id, organizationId]);
+                    await conn.execute("DELETE FROM document_files WHERE entity_type = 'QUOTATION' AND entity_id = ? AND organization_id = ?", [id, organizationId]);
+                    await conn.execute('DELETE FROM quotations WHERE id = ? AND organization_id = ?', [id, organizationId]);
+                    await conn.execute(`INSERT INTO audit_logs (organization_id, user_id, action, entity_type, entity_id, old_values)
+         VALUES (?, ?, 'DELETE_QUOTATION', 'QUOTATION', ?, ?)`, [organizationId, userId, id, JSON.stringify({ quotation_number: quote.quotation_number })]);
+                });
+                return { deleted: true, id };
             }
         }
         exports.QuotationService = QuotationService;
@@ -10478,70 +10523,41 @@ __modules["./utils/numbering.js"] = {
                 : new Date();
             return String(d.getFullYear());
         }
-        /**
-         * Atomically allocates the next permanent customer number using row locking on document_sequences.
-         * Must be called inside a database transaction.
-         */
         async function allocateNextCustomerNumber(connection, organizationId = 1) {
-            const now = new Date();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const yy = String(now.getFullYear()).slice(-2);
-            const yearMonth = `${mm}-${yy}`;
-            const fyStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-            const fyEnd = String(fyStart + 1).slice(-2);
-            const financialYear = `${fyStart}-${fyEnd}`;
-            let [rows] = await connection.execute("SELECT * FROM document_sequences WHERE organization_id = ? AND sequence_type = 'CUSTOMER' FOR UPDATE", [organizationId]);
-            if (!rows || rows.length === 0) {
-                const [custStats] = await connection.execute(`SELECT COALESCE(MAX(CAST(customer_number AS UNSIGNED)), 0) AS max_num
-       FROM customers
-       WHERE organization_id = ? AND customer_number REGEXP '^[0-9]+$'`, [organizationId]);
-                const seedNum = Number(custStats[0]?.max_num || 0);
-                await connection.execute(`INSERT IGNORE INTO document_sequences
-        (organization_id, sequence_type, prefix, \`separator\`, current_number, padding, pattern, \`year_month\`, financial_year)
-       VALUES (?, 'CUSTOMER', '', '', ?, 4, '{sequence}', ?, ?)`, [organizationId, seedNum, yearMonth, financialYear]);
-                [rows] = await connection.execute("SELECT * FROM document_sequences WHERE organization_id = ? AND sequence_type = 'CUSTOMER' FOR UPDATE", [organizationId]);
+            const [rows] = await connection.execute(
+                'SELECT current_number FROM document_sequences WHERE organization_id = ? AND sequence_type = ? LIMIT 1 FOR UPDATE',
+                [organizationId, 'CUSTOMER']
+            );
+            const nextVal = Number(rows[0]?.current_number || 0) + 1;
+            if (rows.length > 0) {
+                await connection.execute(
+                    'UPDATE document_sequences SET current_number = ? WHERE organization_id = ? AND sequence_type = ?',
+                    [nextVal, organizationId, 'CUSTOMER']
+                );
             }
-            const seqRow = rows[0];
-            let nextVal = Number(seqRow.current_number) + 1;
-            let candidate = formatCustomerNumber(nextVal);
-            // Guard against any pre-existing customer_number collision within this organization
-            while (true) {
-                const [existing] = await connection.execute('SELECT id FROM customers WHERE organization_id = ? AND customer_number = ? LIMIT 1', [organizationId, candidate]);
-                if (!existing || existing.length === 0)
-                    break;
-                nextVal += 1;
-                candidate = formatCustomerNumber(nextVal);
-            }
-            await connection.execute(`UPDATE document_sequences
-     SET current_number = ?, \`year_month\` = ?, financial_year = ?, updated_at = NOW()
-     WHERE organization_id = ? AND sequence_type = 'CUSTOMER'`, [nextVal, yearMonth, financialYear, organizationId]);
-            return candidate;
+            return formatCustomerNumber(nextVal);
         }
-        /**
-         * Ensures a customer has a permanent customer_number, returning the existing one or
-         * atomically assigning one if missing. Must be called inside a transaction.
-         */
+        exports.allocateNextCustomerNumber = allocateNextCustomerNumber;
         async function ensureCustomerNumber(connection, customerId, organizationId = 1) {
-            const [rows] = await connection.execute('SELECT id, customer_number FROM customers WHERE id = ? AND organization_id = ? FOR UPDATE', [customerId, organizationId]);
-            if (!rows || rows.length === 0) {
-                throw { statusCode: 404, isOperational: true, message: 'Customer not found.' };
-            }
-            const existing = rows[0].customer_number ? String(rows[0].customer_number).trim() : '';
+            const [rows] = await connection.execute(
+                'SELECT customer_number FROM customers WHERE id = ? AND organization_id = ? LIMIT 1',
+                [customerId, organizationId]
+            );
+            const existing = rows[0]?.customer_number ? String(rows[0].customer_number).trim() : '';
             if (existing) {
-                return existing;
+                return formatCustomerNumber(existing);
             }
             const assigned = await allocateNextCustomerNumber(connection, organizationId);
-            await connection.execute('UPDATE customers SET customer_number = ? WHERE id = ? AND organization_id = ?', [assigned, customerId, organizationId]);
+            await connection.execute(
+                'UPDATE customers SET customer_number = ? WHERE id = ? AND organization_id = ?',
+                [assigned, customerId, organizationId]
+            );
             return assigned;
         }
-        /**
-         * Generates a customer-wise quotation or invoice number in the format:
-         * QUO-{YYYY}-{CUSTOMER_NUMBER} or INV-{YYYY}-{CUSTOMER_NUMBER}.
-         * Reuses the customer's permanent customer_number across all quotations and invoices.
-         */
+        exports.ensureCustomerNumber = ensureCustomerNumber;
         async function generateCustomerDocumentNumber(connection, customerId, docType, documentDate = new Date(), organizationId = 1) {
             const customerNumber = await ensureCustomerNumber(connection, customerId, organizationId);
-            const year = (documentDate instanceof Date ? documentDate : new Date(documentDate)).getFullYear();
+            const year = extractDocumentYear(documentDate);
             const prefix = docType === 'QUOTATION' ? 'QUO' : 'INV';
             return { documentNumber: prefix + '-' + year + '-' + customerNumber, customerNumber };
         }

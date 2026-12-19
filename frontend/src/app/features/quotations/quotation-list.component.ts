@@ -139,6 +139,9 @@ import { DateFilterBarComponent, DateFilterPayload } from '../../shared/componen
                       <button (click)="downloadPdf(q.id, q.quotation_number)" class="action-icon-btn" title="Download PDF">
                         <i class="fa fa-download"></i>
                       </button>
+                      <button (click)="deleteQuotation(q)" class="action-icon-btn" style="color: #dc2626;" title="Delete Quotation">
+                        <i class="fa fa-trash"></i>
+                      </button>
                     </td>
                   </tr>
                 } @empty {
@@ -567,6 +570,16 @@ export class QuotationListComponent implements OnInit {
         window.URL.revokeObjectURL(url);
       },
       error: (err) => alert('Failed to download PDF. Please try again.'),
+    });
+  }
+
+  deleteQuotation(q: Quotation) {
+    if (!confirm(`Are you sure you want to delete quotation "${q.quotation_number}"?`)) {
+      return;
+    }
+    this.api.deleteQuotation(q.id).subscribe({
+      next: () => this.loadQuotations(),
+      error: (err) => alert(err.error?.error || err.error?.message || 'Failed to delete quotation.'),
     });
   }
 }

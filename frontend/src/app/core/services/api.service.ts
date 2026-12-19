@@ -339,6 +339,14 @@ export class ApiService {
     return this.delete<{ success: boolean; data: any }>(`/customers/${id}`);
   }
 
+  deleteQuotation(id: number): Observable<{ success: boolean; data: any }> {
+    return this.delete<{ success: boolean; data: any }>(`/quotations/${id}`);
+  }
+
+  deleteInvoice(id: number): Observable<{ success: boolean; data: any }> {
+    return this.delete<{ success: boolean; data: any }>(`/invoices/${id}`);
+  }
+
   deleteUser(id: number): Observable<{ success: boolean; data: any }> {
     return this.delete<{ success: boolean; data: any }>(`/users/${id}`);
   }

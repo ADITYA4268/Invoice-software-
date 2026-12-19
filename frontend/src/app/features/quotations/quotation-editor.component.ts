@@ -7,6 +7,38 @@ import { ApiService } from '../../core/services/api.service';
 import { Customer, ServicePackage } from '../../core/models';
 import { CustomerFormModalComponent } from '../customers/customer-form-modal.component';
 
+function numberToIndianWords(amount: number): string {
+  if (isNaN(amount) || amount === 0) return 'Rupees Zero Only';
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const convertGroup = (num: number): string => {
+    let s = '';
+    if (num % 100 < 20) {
+      s = ones[num % 100];
+      num = Math.floor(num / 100);
+    } else {
+      s = ones[num % 10];
+      num = Math.floor(num / 10);
+      s = tens[num % 10] + (s ? ' ' + s : '');
+      num = Math.floor(num / 10);
+    }
+    return num === 0 ? s : ones[num] + ' Hundred' + (s ? ' ' + s : '');
+  };
+  const integerPart = Math.floor(Math.abs(amount));
+  const crores = Math.floor(integerPart / 10000000);
+  let rem = integerPart % 10000000;
+  const lakhs = Math.floor(rem / 100000);
+  rem = rem % 100000;
+  const thousands = Math.floor(rem / 1000);
+  rem = rem % 1000;
+  let result = '';
+  if (crores > 0) result += convertGroup(crores) + ' Crore ';
+  if (lakhs > 0) result += convertGroup(lakhs) + ' Lakh ';
+  if (thousands > 0) result += convertGroup(thousands) + ' Thousand ';
+  if (rem > 0) result += convertGroup(rem);
+  return ('Rupees ' + (result.trim() || 'Zero') + ' Only').replace(/\s+/g, ' ');
+}
+
 @Component({
   selector: 'app-quotation-editor',
   standalone: true,
@@ -78,12 +110,28 @@ import { CustomerFormModalComponent } from '../customers/customer-form-modal.com
             <div class="form-grid-3">
               <div class="form-group">
                 <label class="form-label">Customer *</label>
-                <select [(ngModel)]="customerId" (change)="onCustomerSelected()" class="form-control" required>
-                  <option [ngValue]="null">-- Select Customer --</option>
-                  @for (c of customers(); track c.id) {
-                    <option [ngValue]="c.id">{{ c.name }} ({{ c.city || 'City' }})</option>
+                <div class="cust-search-box">
+                  <input
+                    type="text"
+                    [(ngModel)]="customerSearchText"
+                    (focus)="customerDropdownOpen.set(true)"
+                    (input)="onCustomerSearchInput()"
+                    (blur)="closeCustomerDropdownDelayed()"
+                    class="form-control"
+                    placeholder="Type customer name or code..."
+                    autocomplete="off"
+                  />
+                  @if (customerDropdownOpen() && filteredCustomers().length > 0) {
+                    <div class="cust-suggestions-menu">
+                      @for (c of filteredCustomers(); track c.id) {
+                        <button type="button" class="cust-suggestion-item" (mousedown)="selectCustomerFromSuggestion(c)">
+                          <span class="cust-sug-name">{{ c.name }}</span>
+                          <span class="cust-sug-meta">{{ c.customer_code }} · {{ c.city || c.state || 'India' }}</span>
+                        </button>
+                      }
+                    </div>
                   }
-                </select>
+                </div>
               </div>
 
               <div class="form-group">
@@ -1313,6 +1361,36 @@ import { CustomerFormModalComponent } from '../customers/customer-form-modal.com
       color: #94a3b8;
     }
     .close-btn:hover { color: #0f172a; }
+    .cust-search-box { position: relative; }
+    .cust-suggestions-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      max-height: 240px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      margin-top: 4px;
+    }
+    .cust-suggestion-item {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cust-suggestion-item:hover { background: #f1f5f9; }
+    .cust-sug-name { font-weight: 600; color: #0f172a; font-size: 13px; }
+    .cust-sug-meta { font-size: 11px; color: #64748b; }
   `],
 })
 export class QuotationEditorComponent implements OnInit {
@@ -1346,6 +1424,8 @@ export class QuotationEditorComponent implements OnInit {
 
   mode: 'PACKAGE' | 'ITEMIZED' = 'PACKAGE';
   customerId: number | null = null;
+  customerSearchText = '';
+  customerDropdownOpen = signal(false);
   customerAddress = '';
   customerEmail = '';
   documentDate = new Date().toISOString().split('T')[0];
@@ -1407,13 +1487,16 @@ export class QuotationEditorComponent implements OnInit {
   }
 
   loadCustomers() {
-    this.api.get<any>('/customers', { limit: 100 }).subscribe({
+    this.api.get<any>('/customers', { limit: 500 }).subscribe({
       next: (res) => {
         if (res.success) {
           this.customers.set(res.data);
-          if (this.customerId && !this.customerEmail) {
+          if (this.customerId) {
             const cust = res.data.find((c: any) => c.id === this.customerId);
-            if (cust) this.customerEmail = cust.email || '';
+            if (cust) {
+              this.customerSearchText = cust.name;
+              if (!this.customerEmail) this.customerEmail = cust.email || '';
+            }
           }
         }
       },
@@ -1437,6 +1520,7 @@ export class QuotationEditorComponent implements OnInit {
           const q = res.data;
           this.mode = q.mode;
           this.customerId = q.customer_id;
+          this.customerSearchText = q.customer_name || '';
           this.customerAddress = q.customer_address || '';
           this.customerEmail = q.customer_email || '';
           if (typeof q.document_date === 'string' && q.document_date.includes('T')) {
@@ -1482,6 +1566,43 @@ export class QuotationEditorComponent implements OnInit {
   setMode(mode: 'PACKAGE' | 'ITEMIZED') {
     this.mode = mode;
     this.recalculate();
+  }
+
+  filteredCustomers(): Customer[] {
+    const q = this.customerSearchText.trim().toLowerCase();
+    const list = this.customers();
+    if (!q) return list.slice(0, 40);
+    return list
+      .filter(
+        (c) =>
+          (c.name || '').toLowerCase().includes(q) ||
+          (c.customer_code || '').toLowerCase().includes(q) ||
+          (c.city || '').toLowerCase().includes(q) ||
+          (c.state || '').toLowerCase().includes(q)
+      )
+      .slice(0, 40);
+  }
+
+  onCustomerSearchInput() {
+    this.customerDropdownOpen.set(true);
+    const exact = this.customers().find((c) => c.name.toLowerCase() === this.customerSearchText.trim().toLowerCase());
+    if (exact) {
+      this.customerId = exact.id;
+      this.onCustomerSelected();
+    } else {
+      this.customerId = null;
+    }
+  }
+
+  selectCustomerFromSuggestion(c: Customer) {
+    this.customerId = c.id;
+    this.customerSearchText = c.name;
+    this.customerDropdownOpen.set(false);
+    this.onCustomerSelected();
+  }
+
+  closeCustomerDropdownDelayed() {
+    setTimeout(() => this.customerDropdownOpen.set(false), 180);
   }
 
   onCustomerSelected() {
@@ -1566,6 +1687,7 @@ export class QuotationEditorComponent implements OnInit {
 
     this.calculatedSubtotal.set(sum);
     this.calculatedTotal.set(sum);
+    this.amountInWords.set(numberToIndianWords(sum));
   }
 
   openCatalogModal() {
@@ -1611,6 +1733,7 @@ export class QuotationEditorComponent implements OnInit {
     }
     this.customers.update((list) => [created, ...list.filter((c) => c.id !== created.id)]);
     this.customerId = created.id;
+    this.customerSearchText = created.name || '';
     this.customerAddress = created.billing_address || '';
     this.customerEmail = created.email || '';
     this.loadCustomers();
@@ -1651,7 +1774,12 @@ export class QuotationEditorComponent implements OnInit {
       signatory_name: this.signatoryName,
       signatory_company: this.signatoryCompany,
       signatory_phone: this.signatoryPhone,
-      packages: this.mode === 'PACKAGE' ? this.packages : undefined,
+      packages: this.mode === 'PACKAGE'
+        ? this.packages.map((p) => ({
+            ...p,
+            heading: (p.heading || '').trim() || this.subject.trim() || 'Service Package',
+          }))
+        : undefined,
       items: this.mode === 'ITEMIZED' ? this.items : undefined,
     };
 
@@ -1738,7 +1866,12 @@ export class QuotationEditorComponent implements OnInit {
       signatory_name: this.signatoryName,
       signatory_company: this.signatoryCompany,
       signatory_phone: this.signatoryPhone,
-      packages: this.mode === 'PACKAGE' ? this.packages : undefined,
+      packages: this.mode === 'PACKAGE'
+        ? this.packages.map((p) => ({
+            ...p,
+            heading: (p.heading || '').trim() || this.subject.trim() || 'Service Package',
+          }))
+        : undefined,
       items: this.mode === 'ITEMIZED' ? this.items : undefined,
     };
 

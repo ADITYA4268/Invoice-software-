@@ -240,6 +240,15 @@ import { CountUpDirective } from '../../shared/directives/count-up.directive';
                         >
                           <i class="fa fa-download"></i>
                         </button>
+                        <button
+                          type="button"
+                          class="action-icon-btn"
+                          style="color: #dc2626;"
+                          (click)="deleteInvoice(inv)"
+                          title="Delete Invoice"
+                        >
+                          <i class="fa fa-trash"></i>
+                        </button>
                       </td>
                     </tr>
                   } @empty {
@@ -2906,6 +2915,21 @@ ${comp.phone1 || ''} ${comp.email ? '| ' + comp.email : ''}`;
         this.submittingPayment.set(false);
         this.paymentError.set(err?.error?.message || 'Failed to record payment.');
       },
+    });
+  }
+
+  deleteInvoice(inv: Invoice) {
+    if (!confirm(`Are you sure you want to delete invoice "${inv.invoice_number}"?`)) {
+      return;
+    }
+    this.api.deleteInvoice(inv.id).subscribe({
+      next: () => {
+        if (this.selectedInvoice()?.id === inv.id) {
+          this.selectedInvoice.set(null);
+        }
+        this.loadInvoices();
+      },
+      error: (err) => alert(err.error?.error || err.error?.message || 'Failed to delete invoice.'),
     });
   }
 }

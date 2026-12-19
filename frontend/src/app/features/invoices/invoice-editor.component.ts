@@ -112,12 +112,29 @@ function numberToIndianWords(amount: number): string {
             <div class="form-grid-3">
               <div class="form-group">
                 <label class="form-label">Customer *</label>
-                <select [(ngModel)]="customerId" (change)="onCustomerSelected()" class="form-control" required [disabled]="!!sourceQuotationId()">
-                  <option [ngValue]="null">-- Select Customer --</option>
-                  @for (c of customers(); track c.id) {
-                    <option [ngValue]="c.id">{{ c.name }} ({{ c.state || 'Maharashtra' }})</option>
+                <div class="cust-search-box">
+                  <input
+                    type="text"
+                    [(ngModel)]="customerSearchText"
+                    (focus)="customerDropdownOpen.set(true)"
+                    (input)="onCustomerSearchInput()"
+                    (blur)="closeCustomerDropdownDelayed()"
+                    [disabled]="!!sourceQuotationId()"
+                    class="form-control"
+                    placeholder="Type customer name or code..."
+                    autocomplete="off"
+                  />
+                  @if (!sourceQuotationId() && customerDropdownOpen() && filteredCustomers().length > 0) {
+                    <div class="cust-suggestions-menu">
+                      @for (c of filteredCustomers(); track c.id) {
+                        <button type="button" class="cust-suggestion-item" (mousedown)="selectCustomerFromSuggestion(c)">
+                          <span class="cust-sug-name">{{ c.name }}</span>
+                          <span class="cust-sug-meta">{{ c.customer_code }} · {{ c.state || 'Maharashtra' }}</span>
+                        </button>
+                      }
+                    </div>
                   }
-                </select>
+                </div>
                 @if (sourceQuotationId()) {
                   <small class="field-hint">Customer locked to match source quotation.</small>
                 }
@@ -245,11 +262,7 @@ function numberToIndianWords(amount: number): string {
                       </td>
                       <td class="col-tax">
                         <select [(ngModel)]="it.tax_rate" (change)="recalculate()" class="form-control text-center">
-                          <option [ngValue]="0">0%</option>
-                          <option [ngValue]="5">5%</option>
-                          <option [ngValue]="12">12%</option>
-                          <option [ngValue]="18">18%</option>
-                          <option [ngValue]="28">28%</option>
+                          <option [ngValue]="18">CGST 9% + SGST 9% (18%)</option>
                         </select>
                       </td>
                       <td class="col-total text-right line-total-cell">
@@ -1200,6 +1213,36 @@ function numberToIndianWords(amount: number): string {
       justify-content: flex-end;
       border-top: 1px solid #e2e8f0;
     }
+    .cust-search-box { position: relative; }
+    .cust-suggestions-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      max-height: 240px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      margin-top: 4px;
+    }
+    .cust-suggestion-item {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .cust-suggestion-item:hover { background: #f1f5f9; }
+    .cust-sug-name { font-weight: 600; color: #0f172a; font-size: 13px; }
+    .cust-sug-meta { font-size: 11px; color: #64748b; }
   `],
 })
 export class InvoiceEditorComponent implements OnInit {
@@ -1218,10 +1261,13 @@ export class InvoiceEditorComponent implements OnInit {
   isEditMode = signal(false);
   invoiceId = signal<number | null>(null);
   currentInvoiceNumber = signal('');
+  editingInvoiceStatus = signal<string>('DRAFT');
   sourceQuotationId = signal<number | null>(null);
   sourceQuotationNumber = signal<string | null>(null);
 
   customerId: number | null = null;
+  customerSearchText = '';
+  customerDropdownOpen = signal(false);
   issueDate = new Date().toISOString().split('T')[0];
   dueDate = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
   placeOfSupply = 'Maharashtra (27)';
@@ -1270,13 +1316,13 @@ export class InvoiceEditorComponent implements OnInit {
   }
 
   loadCustomers() {
-    this.api.get<any>('/customers', { limit: 100 }).subscribe({
+    this.api.get<any>('/customers', { limit: 500 }).subscribe({
       next: (res) => {
         if (res.success) {
           this.customers.set(res.data);
-          if (res.data.length > 0 && !this.customerId) {
-            this.customerId = res.data[0].id;
-            this.onCustomerSelected();
+          if (this.customerId) {
+            const cust = res.data.find((c: any) => c.id === this.customerId);
+            if (cust) this.customerSearchText = cust.name;
           }
         }
       },
@@ -1321,6 +1367,7 @@ export class InvoiceEditorComponent implements OnInit {
         this.sourceQuotationId.set(q.id);
         this.sourceQuotationNumber.set(q.quotation_number);
         this.customerId = q.customer_id;
+        this.customerSearchText = q.customer_name || '';
         if (q.customer_state) {
           this.placeOfSupply = `${q.customer_state} (27)`;
         }
@@ -1380,16 +1427,26 @@ export class InvoiceEditorComponent implements OnInit {
         if (!res.success) return;
         const inv = res.data;
 
-        if (inv.status !== 'DRAFT') {
-          alert('Issued or paid invoices cannot be modified.');
+        if (inv.status === 'CANCELLED') {
+          alert('Cancelled invoices cannot be modified.');
           this.router.navigate(['/invoices', id]);
           return;
         }
 
+        this.editingInvoiceStatus.set(inv.status || 'DRAFT');
         this.currentInvoiceNumber.set(inv.invoice_number);
         this.customerId = inv.customer_id;
-        this.issueDate = inv.issue_date ? inv.issue_date.split('T')[0] : this.issueDate;
-        this.dueDate = inv.due_date ? inv.due_date.split('T')[0] : this.dueDate;
+        this.customerSearchText = inv.customer_name || '';
+        const toLocalYmd = (val: string) => {
+          if (!val) return '';
+          if (val.includes('T')) {
+            const d = new Date(val);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          }
+          return val;
+        };
+        this.issueDate = toLocalYmd(inv.issue_date) || this.issueDate;
+        this.dueDate = toLocalYmd(inv.due_date) || this.dueDate;
         this.placeOfSupply = inv.place_of_supply || this.placeOfSupply;
         this.poNumber = inv.po_number || '';
         this.paymentTerms = inv.payment_terms || this.paymentTerms;
@@ -1432,6 +1489,43 @@ export class InvoiceEditorComponent implements OnInit {
         this.router.navigate(['/invoices']);
       },
     });
+  }
+
+  filteredCustomers(): Customer[] {
+    const q = this.customerSearchText.trim().toLowerCase();
+    const list = this.customers();
+    if (!q) return list.slice(0, 40);
+    return list
+      .filter(
+        (c) =>
+          (c.name || '').toLowerCase().includes(q) ||
+          (c.customer_code || '').toLowerCase().includes(q) ||
+          (c.city || '').toLowerCase().includes(q) ||
+          (c.state || '').toLowerCase().includes(q)
+      )
+      .slice(0, 40);
+  }
+
+  onCustomerSearchInput() {
+    this.customerDropdownOpen.set(true);
+    const exact = this.customers().find((c) => c.name.toLowerCase() === this.customerSearchText.trim().toLowerCase());
+    if (exact) {
+      this.customerId = exact.id;
+      this.onCustomerSelected();
+    } else {
+      this.customerId = null;
+    }
+  }
+
+  selectCustomerFromSuggestion(c: Customer) {
+    this.customerId = c.id;
+    this.customerSearchText = c.name;
+    this.customerDropdownOpen.set(false);
+    this.onCustomerSelected();
+  }
+
+  closeCustomerDropdownDelayed() {
+    setTimeout(() => this.customerDropdownOpen.set(false), 180);
   }
 
   onCustomerSelected() {
@@ -1623,7 +1717,7 @@ export class InvoiceEditorComponent implements OnInit {
       const invId = this.invoiceId()!;
       this.api.put<any>(`/invoices/${invId}`, payload).subscribe({
         next: (res) => {
-          if (issueImmediately) {
+          if (issueImmediately && this.editingInvoiceStatus() === 'DRAFT') {
             this.api.post<any>(`/invoices/${invId}/issue`, {}).subscribe({
               next: () => {
                 this.saving.set(false);

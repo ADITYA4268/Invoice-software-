@@ -320,7 +320,9 @@ import { Invoice, Payment } from '../../core/models';
                   <div>A/c No: 0669102000023791</div>
                   <div>A/c Name: Sedna Technologies</div>
                   <div>IFSC: IBKL0000669</div>
-                  <div>GST IN No: 27ABWPN8632L1ZP State: Maharashtra Code: 27</div>
+                  <div>GST IN No: 27ABWPN8632L1ZP</div>
+                  <div>State: Maharashtra</div>
+                  <div>Code: 27</div>
                 </div>
               </div>
             </div>
@@ -333,16 +335,16 @@ import { Invoice, Payment } from '../../core/models';
                 </tr>
                 @if (isIntraState()) {
                   <tr>
-                    <td class="calc-label">CGST9 (9%)</td>
+                    <td class="calc-label">CGST - 9%</td>
                     <td class="calc-val">{{ invoice()!.cgst_amount | number:'1.2-2' }}</td>
                   </tr>
                   <tr>
-                    <td class="calc-label">SGST9 (9%)</td>
+                    <td class="calc-label">SGST - 9%</td>
                     <td class="calc-val">{{ invoice()!.sgst_amount | number:'1.2-2' }}</td>
                   </tr>
                 } @else {
                   <tr>
-                    <td class="calc-label">IGST18 (18%)</td>
+                    <td class="calc-label">IGST - 18%</td>
                     <td class="calc-val">{{ invoice()!.igst_amount | number:'1.2-2' }}</td>
                   </tr>
                 }
